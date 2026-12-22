@@ -1,44 +1,40 @@
-# Grounded or not
+# Grounded or Not
 
-I built a Python command-line tool that checks a customer-service chatbot’s answer against a policy. It treats each sentence as a claim and prints a `supported` or `unsupported` verdict for each one.
-
-The checker compares the wording of each claim with the policy after ignoring differences in capitalization, spacing, and punctuation at the end. It can miss valid claims that use different words or require comparing numbers.
+A Python command-line tool that checks a chatbot’s answer against a reference policy and returns a `supported` or `unsupported` verdict for each claim, along with a reason and supporting evidence when available.
 
 ## Getting started
 
-Use Python 3.9 or newer. No packages or API keys are required.
+Requires Python 3.9 or newer. No external packages or API keys are needed.
 
-From the project folder, copy the text inside `REFERENCE_POLICY` in `examples.py` into a plain-text file named `policy.txt`. Then run:
-
-```sh
+```bash
 python3 cli.py --policy policy.txt --answer "SpiceJet reimburses self-booked hotels."
-```
-
-```text
-1. unsupported | SpiceJet reimburses self-booked hotels.
 ```
 
 ## Example claim check
 
-> My flight was scheduled for 11 p.m. and delayed by seven hours, so SpiceJet will provide hotel accommodation if needed. If I book my own hotel, SpiceJet will reimburse me.
+> If you checked in on time and your flight is delayed by five hours, SpiceJet will provide a meal. SpiceJet will reimburse you for any hotel you book yourself.
 
-The expected verdicts based on the policy are:
+The verdicts based on the policy are:
 
-- Supported; The flight was scheduled during the overnight window, and the delay exceeded six hours. Hotel accommodation is provided where necessary.
-- Unsupported; SpiceJet does not reimburse passengers for hotels they book themselves.
+- **Supported** — A five-hour delay exceeds the four-hour threshold for meal eligibility.
+- **Unsupported** — SpiceJet does not reimburse passengers for hotels they book themselves.
 
-This example illustrates what the checker should pick up. It is separate from the three automated tests below.
+For a cancellation-refund claim, run:
+
+```bash
+python3 cli.py --policy policy.txt --answer "If you gave SpiceJet working contact details and it notified you of the cancellation four weeks before departure, you can choose a full refund of the amount you paid for the original booking."
+```
+
+**Observed verdict: supported.** Four weeks meets the policy's minimum of two weeks' notice, and the claim includes the working contact details condition. The checker reports `Checked 4 weeks >= 2 weeks: True.`
+
+## How it works
+
+The checker uses deterministic text matching and numerical comparisons for meal and refund eligibility. It extracts thresholds directly from the supplied policy.
 
 ## Tests
 
-```sh
-python3 -m unittest -v test_checker
+```bash
+python3 -m unittest -v
 ```
-
-One of the three test cases passed.
-
-- Refund claim — failed; The checker missed that three weeks meets the two-week notice requirement.
-- Meal claim — passed; The checker correctly flagged the promise of a meal for a three-hour delay.
-- Mixed meal and hotel claim — failed; The checker correctly flagged the hotel reimbursement claim but missed that a five-hour delay qualifies for a meal when the passenger checked in on time.
 
 The examples use a policy adapted from [SpiceJet’s Passenger Rights page](https://corporate.spicejet.com/PassengerRights.aspx).

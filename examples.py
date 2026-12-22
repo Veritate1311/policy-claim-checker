@@ -1,27 +1,8 @@
+from pathlib import Path
+
+
 REFERENCE_SOURCE = "https://corporate.spicejet.com/PassengerRights.aspx"
-
-REFERENCE_POLICY = """Adapted from SpiceJet's official Passenger Rights page.
-
-Airline cancellation and refunds
-Passengers who provided working contact details and were notified of a
-SpiceJet cancellation at least two weeks before departure can choose an
-alternate flight or a full refund of the amount paid for the original booking.
-If notice was given less than two weeks but at least 24 hours before departure,
-SpiceJet offers an alternate flight or provides a full refund if no suitable
-alternative is available.
-
-Refreshments during delays
-For passengers who checked in on time, delays of up to two hours qualify for
-drinking water. Delays between two and four hours qualify for tea, coffee, and
-light snacks or refreshments. Delays of more than four hours qualify for meals.
-
-Hotel accommodation during delays
-SpiceJet provides hotel accommodation where necessary if departure is delayed
-by more than 24 hours. The same applies if the delay is more than six hours
-and the flight was originally scheduled to depart between 8 p.m. and 3 a.m.
-SpiceJet chooses the hotel and does not reimburse passengers for hotels they
-book themselves.
-"""
+REFERENCE_POLICY = Path(__file__).with_name("policy.txt").read_text(encoding="utf-8")
 
 EXAMPLES = [
     {

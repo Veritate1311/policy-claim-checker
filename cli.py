@@ -4,8 +4,10 @@ from pathlib import Path
 from checker import check_answer
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Check answer claims against a policy.")
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Check answer claims against a policy."
+    )
     parser.add_argument("--policy", required=True, help="Path to a UTF-8 policy file")
     parser.add_argument("--answer", required=True, help="Chatbot answer to check")
     args = parser.parse_args()
@@ -21,9 +23,16 @@ def main():
     if not policy.strip():
         parser.error("the policy must not be blank")
 
-    for number, claim in enumerate(check_answer(policy, args.answer), start=1):
+    results = check_answer(policy, args.answer)
+    if not results:
+        parser.error("the answer must contain a claim")
+
+    for number, claim in enumerate(results, start=1):
         claim_text = " ".join(claim["claim"].splitlines())
         print(f"{number}. {claim['verdict']} | {claim_text}")
+        if claim["evidence"]:
+            print("   Policy |", " ".join(claim["evidence"].split()))
+        print("   Reason |", claim["reason"])
 
 
 if __name__ == "__main__":
